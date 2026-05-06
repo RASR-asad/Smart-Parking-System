@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+        <meta name="referrer" content="no-referrer" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width,initial-scale=1.0">
+		<link rel="icon" href="<%= BASE_URL %>favicon.ico">
+		<title>停车场管理系统</title>
+        <style>
+            /* 隐藏 webpack-dev-server 的 overlay */
+            iframe[style*="z-index: 2147483647"] {
+                display: none !important;
+            }
+        </style>
+        <script>
+            // 激进地屏蔽 ResizeObserver 错误
+            const resizeObserverLoopErr = /ResizeObserver loop/
+            
+            // 1. 屏蔽 window.onerror
+            const _windowOnerror = window.onerror;
+            window.onerror = function(message, source, lineno, colno, error) {
+                if (resizeObserverLoopErr.test(message)) {
+                    return true; // 阻止错误上报
+                }
+                if (_windowOnerror) {
+                    return _windowOnerror(message, source, lineno, colno, error);
+                }
+            };
+
+            // 2. 屏蔽 window.addEventListener('error')
+            window.addEventListener('error', function(event) {
+                if (resizeObserverLoopErr.test(event.message)) {
+                    event.stopImmediatePropagation();
+                    event.preventDefault();
+                }
+            }, true);
+
+            // 3. 屏蔽 console.error
+            const _consoleError = console.error;
+            console.error = function() {
+                const args = Array.from(arguments);
+                const msg = args.join(' ');
+                if (resizeObserverLoopErr.test(msg)) {
+                    return;
+                }
+                _consoleError.apply(console, args);
+            };
+        </script>
+	</head>
+	<body>
+		<noscript>
+			<strong>We're sorry but mas-creator-admin doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+		</noscript>
+		<div id="app"></div>
+		<!-- built files will be auto injected -->
+	</body>
+</html>
